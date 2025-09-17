@@ -52,6 +52,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ isDarkMode, selectedModel
     { text: "Create a summary", icon: FileSearch },
     { text: "Generate ideas", icon: Palette }
   ]);
+  // Suggestions that appear when the input/textarea is focused or clicked.
+  // These are intentionally different from the welcome suggestion cards above.
+  const [inputSuggestions] = useState<string[]>([
+    'Mentify Pulse',
+    'QueryNest',
+    'EchoMind',
+  
+  ]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [hasSentFirstMessage, setHasSentFirstMessage] = useState(false);
   
@@ -836,6 +844,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ isDarkMode, selectedModel
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     onFocus={() => setShowSuggestions(true)}
+                    onClick={() => setShowSuggestions(true)}
                     onKeyDown={handleKeyDown}
                     placeholder="Type your message..."
                     className={`flex-1 resize-none bg-transparent border-none outline-none text-base ${
@@ -882,33 +891,34 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ isDarkMode, selectedModel
               
               {/* Suggestions positioned just above input on right side */}
               {showSuggestions && !hasSentFirstMessage && (
-                <div className="absolute -top-4 z-50 animate-in fade-in slide-in-from-right-2 duration-300 max-w-[280px]" style={{ right: '21px' }}>
+                <div className="absolute -top-4 z-50 animate-in fade-in slide-in-from-right-2 duration-300 max-w-[320px]" style={{ right: '21px' }}>
                   <div className="flex space-x-1 justify-end">
-                    {suggestions.slice(0, 3).map((suggestion, index) => {
-                      const IconComponent = suggestion.icon;
+                    {inputSuggestions.slice(0, 4).map((text, index) => {
                       return (
                         <button
                           key={index}
                           onClick={() => {
-                            handleSuggestionClick(suggestion.text);
+                            // Insert the suggestion into the textarea
+                            setMessage(text);
                             setShowSuggestions(false);
+                            setTimeout(() => textareaRef.current?.focus(), 50);
                           }}
                           className={`group flex items-center space-x-1 px-2 py-1.5 rounded-md text-left transition-all hover:scale-[1.02] border animate-in fade-in slide-in-from-top-2 duration-300 ${
                             isDarkMode
                               ? 'bg-gray-800/60 hover:bg-gray-700/70 text-white border-gray-600/30 shadow-sm'
                               : 'bg-white/70 hover:bg-gray-50/80 text-gray-900 border-gray-200/40 shadow-sm'
                           }`}
-                          style={{ animationDelay: `${index * 100}ms` }}
+                          style={{ animationDelay: `${index * 80}ms` }}
                         >
                           <div className={`p-0.5 rounded-md transition-colors duration-200 ${
                             isDarkMode
                               ? 'bg-gray-700/50 group-hover:bg-gray-600/60'
                               : 'bg-gray-100/60 group-hover:bg-gray-200/70'
                           }`}>
-                            <IconComponent size={10} className={isDarkMode ? 'text-gray-400' : 'text-gray-500'} />
+                            <Lightbulb size={10} className={isDarkMode ? 'text-gray-400' : 'text-gray-500'} />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-[10px] font-medium truncate max-w-[80px] leading-tight">{suggestion.text}</div>
+                            <div className="text-[10px] font-medium truncate max-w-[160px] leading-tight">{text}</div>
                           </div>
                         </button>
                       );
@@ -943,11 +953,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ isDarkMode, selectedModel
                     </div>
                     
                     <div className={`inline-block px-3 py-2 sm:px-4 sm:py-3 rounded-2xl ${
-                      msg.type === 'user'
-                        ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-br-md max-w-fit'
-                        : isDarkMode 
-                          ? 'bg-gray-800 text-gray-100 rounded-bl-md border border-gray-700' 
-                          : 'bg-white text-gray-900 rounded-bl-md border border-gray-200'
+                      isDarkMode
+                        ? 'bg-gray-800 text-gray-100 rounded-bl-md border border-gray-700'
+                        : 'bg-white text-gray-900 rounded-bl-md border border-gray-200'
                     }`}>
                       {msg.attachments && msg.attachments.length > 0 && (
                         <div className="mb-2 space-y-2">
@@ -961,14 +969,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ isDarkMode, selectedModel
                                 />
                               ) : (
                                 <div className={`flex items-center space-x-2 p-2 rounded-lg ${
-                                  msg.type === 'user' ? 'bg-white/20' : isDarkMode ? 'bg-gray-700' : 'bg-gray-100'
+                                  isDarkMode ? 'bg-gray-700' : 'bg-gray-100'
                                 }`}>
-                                  {React.createElement(getFileIcon(attachment.type), { 
-                                    size: 14, 
-                                    className: msg.type === 'user' ? 'text-white' : isDarkMode ? 'text-gray-300' : 'text-gray-600' 
+                                  {React.createElement(getFileIcon(attachment.type), {
+                                    size: 14,
+                                    className: isDarkMode ? 'text-gray-300' : 'text-gray-600'
                                   })}
                                   <span className={`text-xs ${
-                                    msg.type === 'user' ? 'text-white' : isDarkMode ? 'text-gray-300' : 'text-gray-600'
+                                    isDarkMode ? 'text-gray-300' : 'text-gray-600'
                                   }`}>
                                     {attachment.file.name}
                                   </span>
@@ -1128,6 +1136,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ isDarkMode, selectedModel
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   onFocus={() => setShowSuggestions(true)}
+                  onClick={() => setShowSuggestions(true)}
                   onKeyDown={handleKeyDown}
                   placeholder="Type your message..."
                   className={`flex-1 resize-none bg-transparent border-none outline-none text-base ${
@@ -1173,33 +1182,33 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ isDarkMode, selectedModel
               
               {/* Suggestions positioned just above input on right side */}
               {showSuggestions && !hasSentFirstMessage && (
-                <div className="absolute -top-4 z-50 animate-in fade-in slide-in-from-right-2 duration-300 max-w-[280px]" style={{ right: '21px' }}>
+                <div className="absolute -top-4 z-50 animate-in fade-in slide-in-from-right-2 duration-300 max-w-[320px]" style={{ right: '21px' }}>
                   <div className="flex space-x-1 justify-end">
-                    {suggestions.slice(0, 3).map((suggestion, index) => {
-                      const IconComponent = suggestion.icon;
+                    {inputSuggestions.slice(0, 4).map((text, index) => {
                       return (
                         <button
                           key={index}
                           onClick={() => {
-                            handleSuggestionClick(suggestion.text);
+                            setMessage(text);
                             setShowSuggestions(false);
+                            setTimeout(() => textareaRef.current?.focus(), 50);
                           }}
                           className={`group flex items-center space-x-1 px-2 py-1.5 rounded-md text-left transition-all hover:scale-[1.02] border animate-in fade-in slide-in-from-top-2 duration-300 ${
                             isDarkMode
                               ? 'bg-gray-800/60 hover:bg-gray-700/70 text-white border-gray-600/30 shadow-sm'
                               : 'bg-white/70 hover:bg-gray-50/80 text-gray-900 border-gray-200/40 shadow-sm'
                           }`}
-                          style={{ animationDelay: `${index * 100}ms` }}
+                          style={{ animationDelay: `${index * 80}ms` }}
                         >
                           <div className={`p-0.5 rounded-md transition-colors duration-200 ${
                             isDarkMode
                               ? 'bg-gray-700/50 group-hover:bg-gray-600/60'
                               : 'bg-gray-100/60 group-hover:bg-gray-200/70'
                           }`}>
-                            <IconComponent size={10} className={isDarkMode ? 'text-gray-400' : 'text-gray-500'} />
+                            <Lightbulb size={10} className={isDarkMode ? 'text-gray-400' : 'text-gray-500'} />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-[10px] font-medium truncate max-w-[80px] leading-tight">{suggestion.text}</div>
+                            <div className="text-[10px] font-medium truncate max-w-[160px] leading-tight">{text}</div>
                           </div>
                         </button>
                       );
